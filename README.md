@@ -51,6 +51,8 @@ Rscript plot_msmc2.R --mu 1.5e-8 --gen 1 results/msmc2_output/
 | `--title TEXT` | plot title |
 | `--subtitle TEXT` | plot subtitle (none by default) |
 | `--labels "A,B,C"` | legend names, in the order of the inputs |
+| `--trim-oldest N` | hide the N oldest time segments (default `auto`, see below; `0` shows all) |
+| `--trim-recent N` | hide the N most recent time segments (default `0`) |
 | `--ymax N` | upper limit of the y axis (OPTIONAL, this should be automatic) |
 | `--xmin N`, `--xmax N` | x axis limits, in years (OPTIONAL, this should be automatic) |
 | `--log-y` | logarithmic y axis (OPTIONAL, this should be automatic) |
@@ -70,9 +72,14 @@ Rscript plot_msmc2.R --mu 1.5e-8 --gen 1 results/msmc2_output/
   `ya`, `kya` and `Mya`. This is automatic.
 - **y axis**: fitted to the data. `--ymax` only zooms the view; steps that go above the
   limit are still drawn up to the edge. This is automatic.
-- **Time segments**: every MSMC2 segment is drawn, including the most recent one (which
-  starts at time 0 and cannot be placed on a log axis) and the oldest one (which has no
-  end). On the log axis, these two are drawn with the same width as their neighbors.
+- **Oldest segments**: MSMC2 estimates the oldest time segments poorly, because few
+  coalescences happen that far back. They often show a huge jump in Ne that squashes
+  the rest of the curve. MSMC2 ties these segments together (the default time pattern
+  ends in `1*2+1*3`), so by default the last group of segments with the same value is
+  hidden. Use `--trim-oldest 0` to show everything, or `--trim-oldest N` to hide exactly
+  N segments.
+- **Most recent segment**: it starts at time 0, which cannot be placed on a log axis, so
+  it is drawn with the same width as its neighbors.
 
 ## Results from easy-msmc2
 

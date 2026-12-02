@@ -35,6 +35,11 @@ Options:
                      inside each input folder (easy-msmc2 layout), or from:
   --individuals-dir DIR
                      folder with the per-individual results (implies --individuals)
+  --trim-oldest N    hide the N oldest time segments (default: auto = the last
+                     group of segments that share the same value, which MSMC2
+                     estimates poorly; 0 shows everything)
+  --trim-recent N    hide the N most recent time segments (default: 0;
+                     auto = the first group sharing the same value)
   --ymax N           upper limit of the y axis (zooms; no data is dropped)
   --xmin N, --xmax N limits of the x axis, in years
   --log-y            logarithmic y axis
@@ -55,10 +60,11 @@ suppressPackageStartupMessages(library(ggplot2))
 
 # ---- Command line -----------------------------------------------------------------
 parse_args <- function(args) {
-  opt <- list(output = "MSMC2_plot.pdf", width = 8, height = 5, inputs = character(0),
+  opt <- list(output = "MSMC2_plot.pdf", width = 8, height = 5,
+              trim_oldest = "auto", trim_recent = "0", inputs = character(0),
               individuals = FALSE, log_y = FALSE)
   value_opts <- c("--mu", "--gen", "-o", "--output", "--title", "--subtitle", "--labels", "--ymax",
-                  "--xmin", "--xmax", "--width", "--height", "--table", "--individuals-dir")
+                  "--xmin", "--xmax", "--trim-oldest", "--trim-recent", "--width", "--height", "--table", "--individuals-dir")
   i <- 1
   while (i <= length(args)) {
     a <- args[i]
@@ -128,9 +134,24 @@ if (!is.null(opt$labels)) {
 }
 
 # Read one MSMC2 result and convert to years and Ne.
-# Each row is a time segment [left, right) with a constant Ne. The first segment
-# starts at 0 and the last one has no end; on a log axis both are drawn with the
-# same width ratio as their neighbours, so every segment is visible.
+# Each row is a time segment [left, right) with a constant Ne.
+#
+# The oldest segments are poorly estimated (few coalescences that far back) and
+# often show a huge, uninformative jump in Ne. MSMC2 ties them together (the
+# default time pattern ends in 1*2+1*3), so by default the last run of segments
+# with identical lambda is dropped (--trim-oldest auto). The most recent segment
+# starts at 0, which cannot be shown on a log axis; it is drawn with the same
+# width ratio as its neighbour.
+trim_count <- function(lambda, setting, what) {
+  if (setting == "auto") {
+    r <- rle(lambda)
+    return(r$lengths[length(r$lengths)])
+  }
+  k <- suppressWarnings(as.integer(setting))
+  if (is.na(k) || k < 0) stop(what, " must be 'auto' or a number >= 0", call. = FALSE)
+  k
+}
+
 read_msmc2 <- function(path, label) {
   d <- tryCatch(read.table(path, header = TRUE),
                 error = function(e) stop("cannot read ", path, ": ", conditionMessage(e), call. = FALSE))
@@ -139,11 +160,23 @@ read_msmc2 <- function(path, label) {
     stop(path, " does not look like an MSMC2 *.final.txt file (columns: ",
          paste(names(d), collapse = ", "), ")", call. = FALSE)
   }
+  n_old <- trim_count(d$lambda, opt$trim_oldest, "--trim-oldest")
+  n_new <- trim_count(rev(d$lambda), opt$trim_recent, "--trim-recent")
+  keep <- seq_len(nrow(d))
+  keep <- keep[keep > n_new & keep <= nrow(d) - n_old]
+  if (length(keep) < 3) {
+    stop(path, ": fewer than 3 time segments left after trimming", call. = FALSE)
+  }
+  if (n_old + n_new > 0) {
+    message(sprintf("%s: hiding %d oldest and %d most recent segments", label, n_old, n_new))
+  }
+  d <- d[keep, ]
   n <- nrow(d)
-  if (n < 3) stop(path, " has fewer than 3 time segments", call. = FALSE)
-  left <- d$left_time_boundary
-  if (left[1] <= 0) left[1] <- d$right_time_boundary[1]^2 / d$right_time_boundary[2]
-  x  <- c(left, left[n] * left[n] / left[n - 1])
+  left  <- d$left_time_boundary
+  right <- suppressWarnings(as.numeric(d$right_time_boundary))
+  if (left[1] <= 0) left[1] <- right[1]^2 / right[2]
+  end <- if (is.finite(right[n])) right[n] else left[n] * left[n] / left[n - 1]
+  x  <- c(left, end)
   ne <- (1 / d$lambda) / (2 * mu)
   data.frame(years = x / mu * gen, Ne = c(ne, ne[n]), Population = label,
              stringsAsFactors = FALSE)
