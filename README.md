@@ -1,30 +1,103 @@
 # MSMC2 Pretty Plot
 ## R script to plot your MSMC2 results in an easy-to-read way
 
-I wanted my MSMC2 plots to look nice, and maybe you want that too. This requires minimal edits to work. First you will need your MSMC2 results. You will also need to change `mu` and `gen` (mutation rate and generation time), and depending on your results you might want to adjust the y axis scale so your plot doesn't look "squished". The code has a lot of comments, so it shouldn't be too hard to see where you should edit things. Don't forget to also edit the plot title. 
-
-This was designed for plotting the results of a single individual, or the comparison of two results. I might add other scripts for multiple individuals if there's demand or interest from the community.
+I wanted my MSMC2 plots to look nice, and maybe you want that too. `plot_msmc2.R` plots one
+or more MSMC2 results without editing any code: you give it the mutation rate, the generation
+time and your `*.final.txt` files.
 
 The example plots are for populations of the monkeyflower *Diplacus puniceus*.
 
+## Requirements
+
+R with the `ggplot2` and `scales` packages:
+
+```r
+install.packages(c("ggplot2", "scales"))
+```
+
+## Quick start
+
+```bash
+# one result
+Rscript plot_msmc2.R --mu 1.5e-8 --gen 1 popA.final.txt
+
+# several results in one plot, saved as PNG
+Rscript plot_msmc2.R --mu 1.5e-8 --gen 1 -o comparison.png popA.final.txt popB.final.txt popC.final.txt
+
+# every *.final.txt in a folder
+Rscript plot_msmc2.R --mu 1.5e-8 --gen 1 results/msmc2_output/
+```
+
+> [!IMPORTANT]
+> `--mu` is the mutation rate per site **per generation**, not per year.
+
 ### Single individual plot
-![Single species/population plot](https://github.com/aersoares81/MSMC2-Pretty-Plot/blob/main/PUN-Y-BCRD.MSMC2_pretty_plot.png)
+![Single species/population plot](PUN-Y-BCRD.MSMC2_pretty_plot.png)
 
-### Two individuals/comparison plot
-With this script, it will automatically get the name of the population/species in the plot based on the filename. It will remove the `.txt` extension and assume the rest is the name you want to use in the plot.
-![Two populations/species plots](https://github.com/aersoares81/MSMC2-Pretty-Plot/blob/main/MSMC2_comparison_plot.png)
+### Comparison plot
+![Two populations/species plots](MSMC2_comparison_plot.png)
+![Three populations/species plots](MSMC2_comparison_plot_3pops.png)
 
-### Multiple individuals/comparison plot
-This will require further editing on the script, I didn't create a way to make it more automatic. I'm sure there is one, maybe you can contribute to the repo. :)
-To plot multiple species/individuals/populations, you will need to load the additional populations/species/individuals.
-You will need to add the additional populations on `# Load both populations/species.`
-```
-pop3 <- prepare_data("PUN-Y-BCRD.txt")
-```
-And in the the `# Combine into one data frame` part of the script you will also need to add the additional populations:
-```
-combined_data <- rbind(pop1, pop2,pop3)
+## Options
+
+| Option | What it does |
+|---|---|
+| `--mu RATE` | mutation rate per site per generation (required) |
+| `--gen YEARS` | generation time in years (required) |
+| `-o, --output FILE` | output file, `.pdf`, `.png` or `.svg` (default `MSMC2_plot.pdf`). Several: `-o plot.pdf,plot.png`. No extension (`-o plot`): PDF and PNG |
+| `--title TEXT` | plot title |
+| `--subtitle TEXT` | plot subtitle (none by default) |
+| `--labels "A,B,C"` | legend names, in the order of the inputs |
+| `--ymax N` | upper limit of the y axis |
+| `--xmin N`, `--xmax N` | x axis limits, in years |
+| `--log-y` | logarithmic y axis |
+| `--individuals` | add per-individual results as faded lines (see below) |
+| `--individuals-dir DIR` | folder with per-individual results |
+| `--width N`, `--height N` | size in inches (default 8 × 5) |
+| `--table FILE` | also save the scaled values (years, Ne) as a table |
+
+`Rscript plot_msmc2.R --help` prints the same list.
+
+Everything else is automatic:
+
+- **Legend names** come from the file names without `.final.txt`. Use `--labels` to change them.
+- **Colours**: red for a single result; the Set1 palette for up to 9 results, then evenly
+  spaced hues.
+- **x axis**: breaks at 1, 2 and 5 × 10ⁿ years over the range of your data, labelled as
+  `ya`, `kya` and `Mya`.
+- **y axis**: fitted to the data. `--ymax` only zooms the view; steps that go above the
+  limit are still drawn up to the edge.
+- **Time segments**: every MSMC2 segment is drawn, including the most recent one (which
+  starts at time 0 and cannot be placed on a log axis) and the oldest one (which has no
+  end). On the log axis, these two are drawn with the same width as their neighbours.
+
+## Results from easy-msmc2
+
+The script understands the output of [easy-msmc2](https://github.com/NBISweden/easy-msmc2):
+
+```bash
+Rscript plot_msmc2.R --mu 1.5e-8 --gen 1 --individuals results/msmc2_output/
 ```
 
-Then the script will do the rest and plot something like this:
-![Three populations/species plots](https://github.com/aersoares81/MSMC2-Pretty-Plot/blob/main/MSMC2_comparison_plot_3pops.png)
+This plots every population and, with `--individuals`, each individual from
+`per_individual/` as a thin faded line in the colour of its population. The `_nomask` and
+`_map_k35` tags are removed from the legend names, unless results with and without the mask
+are plotted together.
+
+For results from elsewhere, per-individual files are matched to a population when their name
+starts with the population name followed by `_` (for example `popA_ind01.final.txt` goes with
+`popA.final.txt`). Point to them with `--individuals-dir`.
+
+## Converting time and Ne
+
+MSMC2 reports scaled times and coalescence rates. With mutation rate `mu` (per site per
+generation) and generation time `g` (years):
+
+- years ago = `left_time_boundary / mu * g`
+- Ne = `(1 / lambda) / (2 * mu)`
+
+## Older scripts
+
+`plot_msmc2_single_individual.R` and `plot_msmc2_two_individuals.R` are the original
+scripts, where you edit the values in the code. They still work, but `plot_msmc2.R`
+replaces both.
