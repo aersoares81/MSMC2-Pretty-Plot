@@ -40,7 +40,10 @@ Options:
                      estimates poorly; 0 shows everything)
   --trim-recent N    hide the N most recent time segments (default: 0;
                      auto = the first group sharing the same value)
-  --ymax N           upper limit of the y axis (zooms; no data is dropped)
+  --ymax N           upper limit of the y axis (zooms; no data is dropped).
+                     Default: auto = fitted to the curves, ignoring single steps
+                     more than 10 times a curve's median Ne (they run off the top).
+                     --ymax full fits the axis to every step.
   --xmin N, --xmax N limits of the x axis, in years
   --log-y            logarithmic y axis
   --width N          plot width in inches (default: 8)
@@ -250,7 +253,23 @@ xlim <- range(all_years)
 if (!is.null(opt$xmin)) xlim[1] <- num(opt$xmin, "--xmin")
 if (!is.null(opt$xmax)) xlim[2] <- num(opt$xmax, "--xmax")
 ylim <- NULL
-if (!is.null(opt$ymax)) ylim <- c(if (opt$log_y) min(pop_data$Ne) else 0, num(opt$ymax, "--ymax"))
+ymax_opt <- if (is.null(opt$ymax)) "auto" else opt$ymax
+if (ymax_opt == "auto" && !opt$log_y) {
+  # Ignore extreme, isolated steps (e.g. a huge Ne in the most recent segments)
+  # so they don't squash the other curves; they are drawn up to the top edge.
+  cap <- function(ne) { m <- median(ne); max(ne[ne <= 10 * m]) }
+  caps <- tapply(pop_data$Ne, pop_data$Population, cap)
+  top <- max(caps) * 1.05
+  over <- names(caps)[tapply(pop_data$Ne, pop_data$Population, max) > top]
+  if (length(over) > 0) {
+    ylim <- c(0, top)
+    message(sprintf("y axis limited to %s; steps above it in: %s (use --ymax full to show them)",
+                    format(round(top), big.mark = ",", scientific = FALSE),
+                    paste(over, collapse = ", ")))
+  }
+} else if (!ymax_opt %in% c("auto", "full")) {
+  ylim <- c(if (opt$log_y) min(pop_data$Ne) else 0, num(ymax_opt, "--ymax"))
+}
 
 # ---- Plot --------------------------------------------------------------------------------
 n_pop <- nlevels(pop_data$Population)

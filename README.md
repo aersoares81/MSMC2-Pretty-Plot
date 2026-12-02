@@ -53,7 +53,7 @@ Rscript plot_msmc2.R --mu 1.5e-8 --gen 1 results/msmc2_output/
 | `--labels "A,B,C"` | legend names, in the order of the inputs |
 | `--trim-oldest N` | hide the N oldest time segments (default `auto`, see below; `0` shows all) |
 | `--trim-recent N` | hide the N most recent time segments (default `0`) |
-| `--ymax N` | upper limit of the y axis (OPTIONAL, this should be automatic) |
+| `--ymax N` | upper limit of the y axis (OPTIONAL, this should be automatic; `--ymax full` fits every step) |
 | `--xmin N`, `--xmax N` | x axis limits, in years (OPTIONAL, this should be automatic) |
 | `--log-y` | logarithmic y axis (OPTIONAL, this should be automatic) |
 | `--individuals` | add per-individual results as faded lines (see below) |
@@ -78,6 +78,11 @@ Rscript plot_msmc2.R --mu 1.5e-8 --gen 1 results/msmc2_output/
   ends in `1*2+1*3`), so by default the last group of segments with the same value is
   hidden. Use `--trim-oldest 0` to show everything, or `--trim-oldest N` to hide exactly
   N segments.
+- **Extreme steps**: sometimes a single curve has a huge jump in Ne, for example in the
+  most recent segments. By default, the y axis ignores steps more than 10 times a curve's
+  median Ne, so the other curves stay readable; those steps run off the top of the plot,
+  and the script prints which curves have them. Use `--ymax full` to fit the axis to every
+  step, or `--ymax N` to set the limit yourself.
 - **Most recent segment**: it starts at time 0, which cannot be placed on a log axis, so
   it is drawn with the same width as its neighbors.
 
