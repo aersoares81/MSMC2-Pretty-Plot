@@ -124,7 +124,7 @@ years of the other two populations, so use it only when that period is not of in
 
 ## Results from easy-msmc2
 
-The script understands the output of [easy-msmc2](https://github.com/NBISweden/easy-msmc2):
+I have another repo for [easy-msmc2](https://github.com/NBISweden/easy-msmc2), which are scripts to make your life easier when running MSMC2. Basically, I wanted a one-command-line to go from reads to MSMC2 results, either for one individual, multiple populations/individuals, either from Illumina or PacBio HiFi reads. If that's relatable, check it out. The results can be easily plugged to this repo, so you can add just another command and have reads-to-plots. Isn't that nice? :)
 
 ```bash
 Rscript plot_msmc2.R --mu 1.5e-8 --gen 1 --individuals results/msmc2_output/
