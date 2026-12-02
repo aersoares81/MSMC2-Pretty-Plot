@@ -5,7 +5,8 @@ I wanted my MSMC2 plots to look nice, and maybe you want that too. `plot_msmc2.R
 or more MSMC2 results without editing any code: you give it the mutation rate, the generation
 time and your `*.final.txt` files.
 
-The example plots are for populations of the monkeyflower *Diplacus puniceus*.
+The example plots are for populations of the monkeyflower *Diplacus puniceus*. Their MSMC2
+results are in [`examples/`](examples), so you can try the script before using your own data.
 
 ## Requirements
 
@@ -34,12 +35,36 @@ Rscript plot_msmc2.R --mu 1.5e-8 --gen 1 results/msmc2_output/
 > [!IMPORTANT]
 > `--mu` is the mutation rate per site **per generation**, not per year.
 
-### Single individual plot
-![Single species/population plot](PUN-Y-BCRD.MSMC2_pretty_plot.png)
+## Try it with the example data
 
-### Comparison plot
-![Two populations/species plots](MSMC2_comparison_plot.png)
-![Three populations/species plots](MSMC2_comparison_plot_3pops.png)
+From the repository folder:
+
+```bash
+# one population
+Rscript plot_msmc2.R --mu 1.5e-8 --gen 1 --title "Monkeyflower PUN-Y-BCRD Demographic History" \
+    -o single.png examples/PUN-Y-BCRD.final.txt
+
+# two populations
+Rscript plot_msmc2.R --mu 1.5e-8 --gen 1 --title "Monkeyflower Demographic History" \
+    -o comparison.png examples/PUN-Y-BCRD.final.txt examples/PUN-R-JMC.final.txt
+
+# every result in the folder
+Rscript plot_msmc2.R --mu 1.5e-8 --gen 1 --title "Monkeyflower Demographic History" \
+    -o comparison_3pops.png examples/
+```
+
+### Single population
+![Single population plot](images/single_PUN-Y-BCRD.png)
+
+### Two populations
+![Two populations plot](images/comparison_2pops.png)
+
+### Three populations
+![Three populations plot](images/comparison_3pops.png)
+
+In the comparison plots, PUN-R-JMC has a very large Ne in its most recent time segments
+(about 1,000 times its other values). The y axis is fitted to the other steps, so this
+spike runs off the top instead of flattening every curve (see [Notes](#notes)).
 
 ## Options
 
