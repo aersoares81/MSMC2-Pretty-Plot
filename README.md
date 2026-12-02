@@ -21,6 +21,9 @@ install.packages(c("ggplot2", "scales"))
 # one result
 Rscript plot_msmc2.R --mu 1.5e-8 --gen 1 popA.final.txt
 
+# several results in one plot, saved as both PNG and PDF
+Rscript plot_msmc2.R --mu 1.5e-8 --gen 1 -o comparison popA.final.txt popB.final.txt popC.final.txt
+
 # several results in one plot, saved as PNG
 Rscript plot_msmc2.R --mu 1.5e-8 --gen 1 -o comparison.png popA.final.txt popB.final.txt popC.final.txt
 
@@ -48,9 +51,9 @@ Rscript plot_msmc2.R --mu 1.5e-8 --gen 1 results/msmc2_output/
 | `--title TEXT` | plot title |
 | `--subtitle TEXT` | plot subtitle (none by default) |
 | `--labels "A,B,C"` | legend names, in the order of the inputs |
-| `--ymax N` | upper limit of the y axis |
-| `--xmin N`, `--xmax N` | x axis limits, in years |
-| `--log-y` | logarithmic y axis |
+| `--ymax N` | upper limit of the y axis (OPTIONAL, this should be automatic) |
+| `--xmin N`, `--xmax N` | x axis limits, in years (OPTIONAL, this should be automatic) |
+| `--log-y` | logarithmic y axis (OPTIONAL, this should be automatic) |
 | `--individuals` | add per-individual results as faded lines (see below) |
 | `--individuals-dir DIR` | folder with per-individual results |
 | `--width N`, `--height N` | size in inches (default 8 × 5) |
@@ -58,18 +61,18 @@ Rscript plot_msmc2.R --mu 1.5e-8 --gen 1 results/msmc2_output/
 
 `Rscript plot_msmc2.R --help` prints the same list.
 
-Everything else is automatic:
+### Notes 
 
 - **Legend names** come from the file names without `.final.txt`. Use `--labels` to change them.
 - **Colours**: red for a single result; the Set1 palette for up to 9 results, then evenly
   spaced hues.
 - **x axis**: breaks at 1, 2 and 5 × 10ⁿ years over the range of your data, labelled as
-  `ya`, `kya` and `Mya`.
+  `ya`, `kya` and `Mya`. This is automatic.
 - **y axis**: fitted to the data. `--ymax` only zooms the view; steps that go above the
-  limit are still drawn up to the edge.
+  limit are still drawn up to the edge. This is automatic.
 - **Time segments**: every MSMC2 segment is drawn, including the most recent one (which
   starts at time 0 and cannot be placed on a log axis) and the oldest one (which has no
-  end). On the log axis, these two are drawn with the same width as their neighbours.
+  end). On the log axis, these two are drawn with the same width as their neighbors.
 
 ## Results from easy-msmc2
 
