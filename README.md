@@ -51,6 +51,10 @@ Rscript plot_msmc2.R --mu 1.5e-8 --gen 1 --title "Monkeyflower Demographic Histo
 # every result in the folder
 Rscript plot_msmc2.R --mu 1.5e-8 --gen 1 --title "Monkeyflower Demographic History" \
     -o comparison_3pops.png examples/
+
+# every result in the folder, also hiding the most recent group of segments
+Rscript plot_msmc2.R --mu 1.5e-8 --gen 1 --title "Monkeyflower Demographic History" \
+    --trim-recent auto -o comparison_3pops_trim_recent.png examples/
 ```
 
 ### Single population
@@ -65,6 +69,13 @@ Rscript plot_msmc2.R --mu 1.5e-8 --gen 1 --title "Monkeyflower Demographic Histo
 In the comparison plots, PUN-R-JMC has a very large Ne in its most recent time segments
 (about 1,000 times its other values). The y axis is fitted to the other steps, so this
 spike runs off the top instead of flattening every curve (see [Notes](#notes)).
+
+### Three populations, most recent segments hidden
+With `--trim-recent auto`, the first group of segments that share the same value is hidden
+in every curve. This removes the PUN-R-JMC spike, but also the most recent few thousand
+years of the other two populations, so use it only when that period is not of interest.
+
+![Three populations plot, most recent segments hidden](images/comparison_3pops_trim_recent.png)
 
 ## Options
 
