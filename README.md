@@ -34,6 +34,9 @@ Rscript plot_msmc2.R --mu 1.5e-8 --gen 1 results/msmc2_output/
 
 > [!IMPORTANT]
 > `--mu` is the mutation rate per site **per generation**, not per year.
+> If your rate is per year (e.g. 2.61e-9 for palms), use `--mu-per-year` instead: the script
+> multiplies it by `--gen` (`--mu-per-year 2.61e-9 --gen 8` is the same as `--mu 2.088e-8 --gen 8`).
+> Giving a per-year rate to `--mu` makes both the times and Ne too large by a factor of `--gen`.
 
 ## Try it with the example data
 
@@ -81,7 +84,8 @@ years of the other two populations, so use it only when that period is not of in
 
 | Option | What it does |
 |---|---|
-| `--mu RATE` | mutation rate per site per generation (required) |
+| `--mu RATE` | mutation rate per site per generation (required, or `--mu-per-year`) |
+| `--mu-per-year RATE` | mutation rate per site per year; multiplied by `--gen` (instead of `--mu`) |
 | `--gen YEARS` | generation time in years (required) |
 | `-o, --output FILE` | output file, `.pdf`, `.png` or `.svg` (default `MSMC2_plot.pdf`). Several: `-o plot.pdf,plot.png`. No extension (`-o plot`): PDF and PNG |
 | `--title TEXT` | plot title |
